@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Security - Encryption & Decryption System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --secondary: #64748b;
+      --accent: #818cf8;
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --input-bg: #0f172a;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-tab.active {
+      background: var(--card-border);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .form-group label span.hint {
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button.btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #0f172a;
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #4f46e5, #818cf8);
+      color: #ffffff;
+    }
+    .btn-secondary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: var(--danger);
+    }
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.25);
+    }
+
+    .status-msg {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-msg.error {
+      display: flex;
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+    }
+    .status-msg.success {
+      display: flex;
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: #6ee7b7;
+    }
+
+    .matrix-display {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--input-bg);
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      display: none;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 36px);
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .matrix-cell {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .dual-key-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .dual-key-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cipher-info-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--input-bg);
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .cipher-info-box strong {
+      color: var(--primary);
+    }
+
+    .cipher-info-box.invalid strong {
+      color: var(--danger);
+    }
+
+    /* Test Cases Table */
+    .test-cases-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.88rem;
+    }
+
+    .test-cases-table th, .test-cases-table td {
+      border: 1px solid var(--card-border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .test-cases-table th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .badge-fail {
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .badge-pending {
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-muted);
+      border: 1px solid var(--text-muted);
+    }
+
+    .algo-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: rgba(129, 140, 248, 0.15);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Security Cipher Studio</h1>
+      <p>Course Project: Classical Cryptographic Algorithms (Caesar, Playfair, Affine, Autokey & Vigenère)</p>
+    </header>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-app-btn" onclick="switchTab('app')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        Application Interface
+      </button>
+      <button class="nav-tab" id="tab-tests-btn" onclick="switchTab('tests')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Automated Testing & Validation (Section C)
+      </button>
+    </div>
+
+    <!-- MAIN APP INTERFACE -->
+    <div id="view-app" class="card">
+      <!-- 1. Algorithm Selection -->
+      <div class="form-group">
+        <label for="algorithm-select">
+          Select Encryption Algorithm
+          <span class="hint">Course Requirement: Choose between the two implemented algorithms</span>
+        </label>
+        <select id="algorithm-select" onchange="onAlgorithmChange()">
+          <option value="caesar">Algorithm 1: Caesar Cipher (Shift Cipher)</option>
+          <option value="playfair">Algorithm 2: Playfair Cipher (5x5 Matrix Digraph)</option>
+          <option value="affine">Algorithm 3: Affine Cipher (Keys k₁, k₂)</option>
+          <option value="autokey">Algorithm 4: Autokey Cipher (Polyalphabetic Stream)</option>
+          <option value="vigenere">Bonus: Vigenère Cipher (Polyalphabetic)</option>
+        </select>
+      </div>
+
+      <!-- Single Key Input (Caesar, Playfair, Autokey, Vigenère) -->
+      <div class="form-group" id="single-key-group">
+        <label for="cipher-key">
+          Encryption / Decryption Key
+          <span class="hint" id="key-hint">Integer shift value (e.g. 3)</span>
+        </label>
+        <input type="text" id="cipher-key" placeholder="Enter encryption key..." value="3" oninput="updateKeyVisualizer()">
+      </div>
+
+      <!-- Dual Key Input (Affine Cipher) -->
+      <div class="form-group" id="affine-keys-box" style="display: none;">
+        <div class="dual-key-grid">
+          <div>
+            <label for="affine-k1">
+              Multiplicative Key k₁ (a ∈ Z₂₆*)
+              <span class="hint">1,3,5,7,9,11,15,17,19,21,23,25</span>
+            </label>
+            <input type="text" id="affine-k1" placeholder="e.g. 7" value="7" oninput="updateKeyVisualizer()">
+          </div>
+          <div>
+            <label for="affine-k2">
+              Additive Key k₂ (b ∈ Z₂₆)
+              <span class="hint">Integer (0–25)</span>
+            </label>
+            <input type="text" id="affine-k2" placeholder="e.g. 2" value="2" oninput="updateKeyVisualizer()">
+          </div>
+        </div>
+        <div id="affine-info" class="cipher-info-box"></div>
+      </div>
+
+      <!-- Autokey Formula & Stream Info -->
+      <div id="autokey-info-box" class="cipher-info-box" style="display: none; margin-top: 0; margin-bottom: 16px;"></div>
+
+      <!-- Playfair Matrix Visualizer (Only visible when Playfair is chosen) -->
+      <div id="playfair-matrix-box" class="matrix-display">
+        <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Playfair 5x5 Key Matrix ('J' merged with 'I'):</label>
+        <div class="matrix-grid" id="matrix-grid"></div>
+      </div>
+
+      <!-- Input Plaintext / Text to Process -->
+      <div class="form-group" style="margin-top: 16px;">
+        <label for="input-text">
+          Input Text (Plaintext / Ciphertext)
+          <span class="hint">The text to encrypt or decrypt</span>
+        </label>
+        <textarea id="input-text" placeholder="Type text here... (e.g. HELLO WORLD)" oninput="updateKeyVisualizer()">HELLO WORLD</textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="performEncryption()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Encrypt
+        </button>
+        <button class="btn btn-secondary" onclick="performDecryption()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+          Decrypt
+        </button>
+        <button class="btn btn-outline" onclick="swapTexts()" title="Copy output back to input">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+          Swap
+        </button>
+        <button class="btn btn-danger" onclick="clearFields()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          Clear
+        </button>
+      </div>
+
+      <!-- Validation Error / Status Box -->
+      <div id="status-box" class="status-msg"></div>
+
+      <!-- Output Result -->
+      <div class="form-group" style="margin-top: 20px;">
+        <label for="output-text">
+          Result Output (Ciphertext / Decrypted Text)
+          <span class="hint" id="result-type">Output will appear below</span>
+        </label>
+        <textarea id="output-text" readonly placeholder="Output will appear here..."></textarea>
+      </div>
+      <button class="btn btn-outline" style="font-size: 0.85rem; padding: 8px 16px;" onclick="copyOutput()">
+        Copy Result
+      </button>
+    </div>
+
+    <!-- TEST CASES SECTION -->
+    <div id="view-tests" class="card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary);">Automated Test Suite (Section C Requirements)</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+            Tests all implemented algorithms with 5 mandatory scenarios: Normal Text, Decryption Recovery, Different Keys, Empty Inputs, and Invalid Keys.
+          </p>
+        </div>
+        <button class="btn btn-primary" onclick="runAllTests()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Run All Tests
+        </button>
+      </div>
+
+      <h3 style="font-size: 1rem; color: var(--accent); margin-top: 20px; margin-bottom: 8px;">Algorithm 1: Caesar Cipher (Shift Cipher)</h3>
+      <table class="test-cases-table" id="table-caesar">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>Requirement Scenario</th>
+            <th>Input Plaintext</th>
+            <th>Key</th>
+            <th>Expected Behavior</th>
+            <th>Actual Output</th>
+            <th style="width: 80px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="caesar-test-rows">
+          <!-- Rows injected via JS -->
+        </tbody>
+      </table>
+
+      <h3 style="font-size: 1rem; color: var(--accent); margin-top: 28px; margin-bottom: 8px;">Algorithm 2: Playfair Cipher (5x5 Digraphic)</h3>
+      <table class="test-cases-table" id="table-playfair">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>Requirement Scenario</th>
+            <th>Input Plaintext</th>
+            <th>Key</th>
+            <th>Expected Behavior</th>
+            <th>Actual Output</th>
+            <th style="width: 80px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="playfair-test-rows">
+          <!-- Rows injected via JS -->
+        </tbody>
+      </table>
+
+      <h3 style="font-size: 1rem; color: var(--accent); margin-top: 28px; margin-bottom: 8px;">Algorithm 3: Affine Cipher (Multiplicative & Additive)</h3>
+      <table class="test-cases-table" id="table-affine">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>Requirement Scenario</th>
+            <th>Input Text</th>
+            <th>Keys (k₁, k₂)</th>
+            <th>Expected Behavior</th>
+            <th>Actual Output</th>
+            <th style="width: 80px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="affine-test-rows">
+          <!-- Rows injected via JS -->
+        </tbody>
+      </table>
+
+      <h3 style="font-size: 1rem; color: var(--accent); margin-top: 28px; margin-bottom: 8px;">Algorithm 4: Autokey Cipher (Polyalphabetic Stream)</h3>
+      <table class="test-cases-table" id="table-autokey">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>Requirement Scenario</th>
+            <th>Input Text</th>
+            <th>Initial Key k₁</th>
+            <th>Expected Behavior</th>
+            <th>Actual Output</th>
+            <th style="width: 80px;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="autokey-test-rows">
+          <!-- Rows injected via JS -->
+        </tbody>
+      </table>
+    </div>
+
+
+  </div>
+
+  <script>
+    // --- 1. ALGORITHMIC LOGIC ---
+
+    // CAESAR CIPHER
+    const Caesar = {
+      validateKey(key) {
+        if (key === undefined || key === null || key.toString().trim() === "") {
+          return { valid: false, error: "Key cannot be empty! Please enter an integer shift value." };
+        }
+        const trimmed = key.toString().trim();
+        if (!/^-?\d+$/.test(trimmed)) {
+          return { valid: false, error: "Invalid key! Caesar key must be a valid integer (e.g. 3, 13, 25)." };
+        }
+        return { valid: true, key: parseInt(trimmed, 10) };
+      },
+
+      encrypt(text, keyVal) {
+        const check = this.validateKey(keyVal);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        let shift = ((check.key % 26) + 26) % 26;
+        let result = "";
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+
+          if (code >= 65 && code <= 90) { // Uppercase
+            result += String.fromCharCode(((code - 65 + shift) % 26) + 65);
+          } else if (code >= 97 && code <= 122) { // Lowercase
+            result += String.fromCharCode(((code - 97 + shift) % 26) + 97);
+          } else {
+            result += char; // Non-alphabetic preserved
+          }
+        }
+        return result;
+      },
+
+      decrypt(text, keyVal) {
+        const check = this.validateKey(keyVal);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        let shift = ((-check.key % 26) + 26) % 26;
+        return this.encrypt(text, shift);
+      }
+    };
+
+    // PLAYFAIR CIPHER
+    const Playfair = {
+      cleanKey(rawKey) {
+        if (!rawKey || rawKey.trim() === "") {
+          return { valid: false, error: "Playfair key cannot be empty! Please enter a text key." };
+        }
+        const cleaned = rawKey.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+        if (cleaned.length === 0) {
+          return { valid: false, error: "Invalid key! Playfair key must contain at least one alphabetic letter." };
+        }
+        return { valid: true, key: cleaned };
+      },
+
+      generateMatrix(keyStr) {
+        const seen = new Set();
+        const matrix = [];
+        const alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; // No 'J'
+
+        // First add key characters
+        for (let ch of keyStr) {
+          if (!seen.has(ch)) {
+            seen.add(ch);
+            matrix.push(ch);
+          }
+        }
+        // Then remaining alphabet
+        for (let ch of alphabet) {
+          if (!seen.has(ch)) {
+            seen.add(ch);
+            matrix.push(ch);
+          }
+        }
+        return matrix; // 25 letters
+      },
+
+      findPos(matrix, char) {
+        const target = (char === "J") ? "I" : char;
+        const index = matrix.indexOf(target);
+        return { row: Math.floor(index / 5), col: index % 5 };
+      },
+
+      prepareText(text) {
+        let cleaned = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+        if (cleaned.length === 0) return [];
+
+        let digraphs = [];
+        let i = 0;
+        while (i < cleaned.length) {
+          let a = cleaned[i];
+          let b = "";
+          if (i + 1 < cleaned.length) {
+            b = cleaned[i + 1];
+            if (a === b) {
+              b = "X";
+              i += 1;
+            } else {
+              i += 2;
+            }
+          } else {
+            b = (a === "X") ? "Z" : "X";
+            i += 1;
+          }
+          digraphs.push([a, b]);
+        }
+        return digraphs;
+      },
+
+      encrypt(text, rawKey) {
+        const check = this.cleanKey(rawKey);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        const matrix = this.generateMatrix(check.key);
+        const digraphs = this.prepareText(text);
+        if (digraphs.length === 0) throw new Error("Input text must contain at least one alphabetic letter!");
+
+        let ciphertext = "";
+        for (let [a, b] of digraphs) {
+          const posA = this.findPos(matrix, a);
+          const posB = this.findPos(matrix, b);
+
+          if (posA.row === posB.row) {
+            // Same row -> shift right
+            const cA = matrix[posA.row * 5 + ((posA.col + 1) % 5)];
+            const cB = matrix[posB.row * 5 + ((posB.col + 1) % 5)];
+            ciphertext += cA + cB;
+          } else if (posA.col === posB.col) {
+            // Same column -> shift down
+            const cA = matrix[((posA.row + 1) % 5) * 5 + posA.col];
+            const cB = matrix[((posB.row + 1) % 5) * 5 + posB.col];
+            ciphertext += cA + cB;
+          } else {
+            // Rectangle -> swap columns
+            const cA = matrix[posA.row * 5 + posB.col];
+            const cB = matrix[posB.row * 5 + posA.col];
+            ciphertext += cA + cB;
+          }
+        }
+        return ciphertext;
+      },
+
+      decrypt(text, rawKey) {
+        const check = this.cleanKey(rawKey);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        const cleaned = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+        if (cleaned.length === 0) throw new Error("Ciphertext must contain alphabetic letters!");
+        if (cleaned.length % 2 !== 0) throw new Error("Invalid Playfair ciphertext: Length must be even!");
+
+        const matrix = this.generateMatrix(check.key);
+        let plaintext = "";
+
+        for (let i = 0; i < cleaned.length; i += 2) {
+          let a = cleaned[i];
+          let b = cleaned[i + 1];
+          const posA = this.findPos(matrix, a);
+          const posB = this.findPos(matrix, b);
+
+          if (posA.row === posB.row) {
+            // Same row -> shift left
+            const pA = matrix[posA.row * 5 + ((posA.col + 4) % 5)];
+            const pB = matrix[posB.row * 5 + ((posB.col + 4) % 5)];
+            plaintext += pA + pB;
+          } else if (posA.col === posB.col) {
+            // Same column -> shift up
+            const pA = matrix[((posA.row + 4) % 5) * 5 + posA.col];
+            const pB = matrix[((posB.row + 4) % 5) * 5 + posB.col];
+            plaintext += pA + pB;
+          } else {
+            // Rectangle -> swap columns
+            const pA = matrix[posA.row * 5 + posB.col];
+            const pB = matrix[posB.row * 5 + posA.col];
+            plaintext += pA + pB;
+          }
+        }
+        return plaintext;
+      }
+    };
+
+    // VIGENERE CIPHER (BONUS)
+    const Vigenere = {
+      validateKey(key) {
+        if (!key || key.trim() === "") return { valid: false, error: "Vigenère key cannot be empty!" };
+        const cleaned = key.toUpperCase().replace(/[^A-Z]/g, "");
+        if (cleaned.length === 0) return { valid: false, error: "Invalid key! Vigenère key must consist of English letters." };
+        return { valid: true, key: cleaned };
+      },
+
+      encrypt(text, key) {
+        const check = this.validateKey(key);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        const k = check.key;
+        let result = "";
+        let kIndex = 0;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+          if (code >= 65 && code <= 90) {
+            const shift = k.charCodeAt(kIndex % k.length) - 65;
+            result += String.fromCharCode(((code - 65 + shift) % 26) + 65);
+            kIndex++;
+          } else if (code >= 97 && code <= 122) {
+            const shift = k.charCodeAt(kIndex % k.length) - 65;
+            result += String.fromCharCode(((code - 97 + shift) % 26) + 97);
+            kIndex++;
+          } else {
+            result += char;
+          }
+        }
+        return result;
+      },
+
+      decrypt(text, key) {
+        const check = this.validateKey(key);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        const k = check.key;
+        let result = "";
+        let kIndex = 0;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+          if (code >= 65 && code <= 90) {
+            const shift = k.charCodeAt(kIndex % k.length) - 65;
+            result += String.fromCharCode(((code - 65 - shift + 26) % 26) + 65);
+            kIndex++;
+          } else if (code >= 97 && code <= 122) {
+            const shift = k.charCodeAt(kIndex % k.length) - 65;
+            result += String.fromCharCode(((code - 97 - shift + 26) % 26) + 97);
+            kIndex++;
+          } else {
+            result += char;
+          }
+        }
+        return result;
+      }
+    };
+
+    // AFFINE CIPHER
+    const Affine = {
+      VALID_K1: [1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25],
+
+      gcd(a, b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a;
+      },
+
+      modInverse(k1) {
+        const a = ((k1 % 26) + 26) % 26;
+        for (let x = 1; x < 26; x++) {
+          if ((a * x) % 26 === 1) return x;
+        }
+        throw new Error(`Invalid multiplicative key k1=${k1}! k1 must be in Z26* (coprime with 26): ${this.VALID_K1.join(", ")}.`);
+      },
+
+      validateKeys(k1Raw, k2Raw) {
+        if (k1Raw === undefined || k1Raw === null || k1Raw.toString().trim() === "") {
+          return { valid: false, error: "Multiplicative key k1 cannot be empty! Please enter an integer from Z26*." };
+        }
+        if (k2Raw === undefined || k2Raw === null || k2Raw.toString().trim() === "") {
+          return { valid: false, error: "Additive key k2 cannot be empty! Please enter an integer in Z26." };
+        }
+        const k1Trim = k1Raw.toString().trim();
+        const k2Trim = k2Raw.toString().trim();
+        if (!/^-?\d+$/.test(k1Trim)) {
+          return { valid: false, error: "Invalid key k1! Multiplicative key k1 must be a valid integer." };
+        }
+        if (!/^-?\d+$/.test(k2Trim)) {
+          return { valid: false, error: "Invalid key k2! Additive key k2 must be a valid integer." };
+        }
+
+        const k1Int = parseInt(k1Trim, 10);
+        const k2Int = parseInt(k2Trim, 10);
+        if (this.gcd(k1Int, 26) !== 1) {
+          return {
+            valid: false,
+            error: `Invalid multiplicative key k1=${k1Int}! k1 must be in Z26* (coprime with 26): ${this.VALID_K1.join(", ")}.`
+          };
+        }
+
+        const a = ((k1Int % 26) + 26) % 26;
+        const b = ((k2Int % 26) + 26) % 26;
+        return { valid: true, k1: a, k2: b, k1Inv: this.modInverse(a) };
+      },
+
+      encrypt(text, k1Raw, k2Raw) {
+        const check = this.validateKeys(k1Raw, k2Raw);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        let result = "";
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+          if (code >= 65 && code <= 90) {
+            const p = code - 65;
+            result += String.fromCharCode(((p * check.k1 + check.k2) % 26) + 65);
+          } else if (code >= 97 && code <= 122) {
+            const p = code - 97;
+            result += String.fromCharCode(((p * check.k1 + check.k2) % 26) + 97);
+          } else {
+            result += char;
+          }
+        }
+        return result;
+      },
+
+      decrypt(text, k1Raw, k2Raw) {
+        const check = this.validateKeys(k1Raw, k2Raw);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        let result = "";
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+          if (code >= 65 && code <= 90) {
+            const c = code - 65;
+            const p = (((c - check.k2) * check.k1Inv) % 26 + 26) % 26;
+            result += String.fromCharCode(p + 65);
+          } else if (code >= 97 && code <= 122) {
+            const c = code - 97;
+            const p = (((c - check.k2) * check.k1Inv) % 26 + 26) % 26;
+            result += String.fromCharCode(p + 97);
+          } else {
+            result += char;
+          }
+        }
+        return result;
+      }
+    };
+
+    // AUTOKEY CIPHER
+    const Autokey = {
+      validateKey(key) {
+        if (key === undefined || key === null || key.toString().trim() === "") {
+          return { valid: false, error: "Initial key k1 cannot be empty! Please enter an integer in Z26." };
+        }
+        const trimmed = key.toString().trim();
+        if (!/^-?\d+$/.test(trimmed)) {
+          return { valid: false, error: "Invalid key! Autokey initial key k1 must be a valid integer (e.g. 12)." };
+        }
+        const k1 = ((parseInt(trimmed, 10) % 26) + 26) % 26;
+        return { valid: true, key: k1 };
+      },
+
+      encrypt(text, keyVal) {
+        const check = this.validateKey(keyVal);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        let currentKey = check.key;
+        let result = "";
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+          if (code >= 65 && code <= 90) {
+            const p = code - 65;
+            const c = (p + currentKey) % 26;
+            result += String.fromCharCode(c + 65);
+            currentKey = p;
+          } else if (code >= 97 && code <= 122) {
+            const p = code - 97;
+            const c = (p + currentKey) % 26;
+            result += String.fromCharCode(c + 97);
+            currentKey = p;
+          } else {
+            result += char;
+          }
+        }
+        return result;
+      },
+
+      decrypt(text, keyVal) {
+        const check = this.validateKey(keyVal);
+        if (!check.valid) throw new Error(check.error);
+        if (!text || text.trim() === "") throw new Error("Input text cannot be empty!");
+
+        let currentKey = check.key;
+        let result = "";
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const code = text.charCodeAt(i);
+          if (code >= 65 && code <= 90) {
+            const c = code - 65;
+            const p = ((c - currentKey) % 26 + 26) % 26;
+            result += String.fromCharCode(p + 65);
+            currentKey = p;
+          } else if (code >= 97 && code <= 122) {
+            const c = code - 97;
+            const p = ((c - currentKey) % 26 + 26) % 26;
+            result += String.fromCharCode(p + 97);
+            currentKey = p;
+          } else {
+            result += char;
+          }
+        }
+        return result;
+      }
+    };
+
+    // --- 2. UI INTERACTION & CONTROLLERS ---
+
+    function getSelectedAlgorithm() {
+      return document.getElementById("algorithm-select").value;
+    }
+
+    function onAlgorithmChange() {
+      const algo = getSelectedAlgorithm();
+      const singleKeyGroup = document.getElementById("single-key-group");
+      const affineBox = document.getElementById("affine-keys-box");
+      const autokeyBox = document.getElementById("autokey-info-box");
+      const keyHint = document.getElementById("key-hint");
+      const keyInput = document.getElementById("cipher-key");
+      const matrixBox = document.getElementById("playfair-matrix-box");
+
+      singleKeyGroup.style.display = (algo === "affine") ? "none" : "block";
+      affineBox.style.display = (algo === "affine") ? "block" : "none";
+      autokeyBox.style.display = (algo === "autokey") ? "block" : "none";
+      matrixBox.style.display = (algo === "playfair") ? "block" : "none";
+
+      if (algo === "caesar") {
+        keyHint.textContent = "Integer shift value (e.g. 3, 13, 25)";
+        keyInput.placeholder = "Enter integer shift key (e.g. 3)";
+        if (!/^-?\d+$/.test(keyInput.value.trim())) keyInput.value = "3";
+      } else if (algo === "playfair") {
+        keyHint.textContent = "Secret keyword or phrase (e.g. MONARCHY)";
+        keyInput.placeholder = "Enter keyword (e.g. MONARCHY)";
+        if (/^-?\d+$/.test(keyInput.value.trim()) || keyInput.value.trim() === "") keyInput.value = "MONARCHY";
+      } else if (algo === "affine") {
+        const k1El = document.getElementById("affine-k1");
+        const k2El = document.getElementById("affine-k2");
+        if (k1El.value.trim() === "") k1El.value = "7";
+        if (k2El.value.trim() === "") k2El.value = "2";
+      } else if (algo === "autokey") {
+        keyHint.textContent = "Initial integer key k₁ in Z₂₆ (e.g. 12)";
+        keyInput.placeholder = "Enter initial key k1 (e.g. 12)";
+        if (!/^-?\d+$/.test(keyInput.value.trim())) keyInput.value = "12";
+      } else if (algo === "vigenere") {
+        keyHint.textContent = "Alphabetic key string (e.g. KEY, SECRET)";
+        keyInput.placeholder = "Enter key string (e.g. KEY)";
+        if (/^-?\d+$/.test(keyInput.value.trim()) || keyInput.value.trim() === "") keyInput.value = "KEY";
+      }
+      updateKeyVisualizer();
+      clearStatus();
+    }
+
+    function updateKeyVisualizer() {
+      const algo = getSelectedAlgorithm();
+      if (algo === "playfair") {
+        const rawKey = document.getElementById("cipher-key").value;
+        const cleanCheck = Playfair.cleanKey(rawKey);
+        const grid = document.getElementById("matrix-grid");
+        grid.innerHTML = "";
+
+        const keyToUse = cleanCheck.valid ? cleanCheck.key : "MONARCHY";
+        const matrix = Playfair.generateMatrix(keyToUse);
+
+        for (let ch of matrix) {
+          const cell = document.createElement("div");
+          cell.className = "matrix-cell";
+          cell.textContent = ch;
+          grid.appendChild(cell);
+        }
+      } else if (algo === "affine") {
+        const k1Raw = document.getElementById("affine-k1").value;
+        const k2Raw = document.getElementById("affine-k2").value;
+        const infoBox = document.getElementById("affine-info");
+        const check = Affine.validateKeys(k1Raw, k2Raw);
+
+        if (check.valid) {
+          infoBox.classList.remove("invalid");
+          infoBox.innerHTML =
+            `Formula: <strong>C = (P × ${check.k1} + ${check.k2}) mod 26</strong> &nbsp;|&nbsp; ` +
+            `Decryption: <strong>P = ((C − ${check.k2}) × ${check.k1Inv}) mod 26</strong> ` +
+            `(k₁⁻¹ = <strong>${check.k1Inv}</strong>)`;
+        } else {
+          infoBox.classList.add("invalid");
+          infoBox.innerHTML = `<strong>Key Notice:</strong> ${check.error}`;
+        }
+      } else if (algo === "autokey") {
+        const rawKey = document.getElementById("cipher-key").value;
+        const text = document.getElementById("input-text").value;
+        const infoBox = document.getElementById("autokey-info-box");
+        const check = Autokey.validateKey(rawKey);
+
+        if (check.valid) {
+          infoBox.classList.remove("invalid");
+          const letters = text.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 12);
+          const stream = [check.key];
+          for (let i = 0; i < Math.max(0, letters.length - 1); i++) {
+            stream.push(letters.charCodeAt(i) - 65);
+          }
+          const suffix = text.replace(/[^A-Za-z]/g, "").length > 12 ? ", ..." : "";
+          infoBox.innerHTML =
+            `Formula: <strong>Cᵢ = (Pᵢ + kᵢ) mod 26</strong> &nbsp;|&nbsp; ` +
+            `Encryption Key Stream k = (<strong>${stream.join(", ")}${suffix}</strong>)`;
+        } else {
+          infoBox.classList.add("invalid");
+          infoBox.innerHTML = `<strong>Key Notice:</strong> ${check.error}`;
+        }
+      }
+    }
+
+    function showStatus(message, type) {
+      const statusBox = document.getElementById("status-box");
+      statusBox.textContent = message;
+      statusBox.className = `status-msg ${type}`;
+    }
+
+    function clearStatus() {
+      const statusBox = document.getElementById("status-box");
+      statusBox.className = "status-msg";
+      statusBox.textContent = "";
+    }
+
+    function performEncryption() {
+      clearStatus();
+      const algo = getSelectedAlgorithm();
+      const text = document.getElementById("input-text").value;
+      const key = document.getElementById("cipher-key").value;
+
+      try {
+        let result = "";
+        if (algo === "caesar") {
+          result = Caesar.encrypt(text, key);
+        } else if (algo === "playfair") {
+          result = Playfair.encrypt(text, key);
+        } else if (algo === "affine") {
+          const k1 = document.getElementById("affine-k1").value;
+          const k2 = document.getElementById("affine-k2").value;
+          result = Affine.encrypt(text, k1, k2);
+        } else if (algo === "autokey") {
+          result = Autokey.encrypt(text, key);
+        } else if (algo === "vigenere") {
+          result = Vigenere.encrypt(text, key);
+        }
+        document.getElementById("output-text").value = result;
+        document.getElementById("result-type").textContent = "Encrypted Ciphertext";
+        showStatus("Successfully Encrypted!", "success");
+      } catch (err) {
+        showStatus(err.message, "error");
+        document.getElementById("output-text").value = "";
+      }
+    }
+
+    function performDecryption() {
+      clearStatus();
+      const algo = getSelectedAlgorithm();
+      const text = document.getElementById("input-text").value;
+      const key = document.getElementById("cipher-key").value;
+
+      try {
+        let result = "";
+        if (algo === "caesar") {
+          result = Caesar.decrypt(text, key);
+        } else if (algo === "playfair") {
+          result = Playfair.decrypt(text, key);
+        } else if (algo === "affine") {
+          const k1 = document.getElementById("affine-k1").value;
+          const k2 = document.getElementById("affine-k2").value;
+          result = Affine.decrypt(text, k1, k2);
+        } else if (algo === "autokey") {
+          result = Autokey.decrypt(text, key);
+        } else if (algo === "vigenere") {
+          result = Vigenere.decrypt(text, key);
+        }
+        document.getElementById("output-text").value = result;
+        document.getElementById("result-type").textContent = "Decrypted Plaintext";
+        showStatus("Successfully Decrypted!", "success");
+      } catch (err) {
+        showStatus(err.message, "error");
+        document.getElementById("output-text").value = "";
+      }
+    }
+
+    function clearFields() {
+      document.getElementById("input-text").value = "";
+      document.getElementById("output-text").value = "";
+      clearStatus();
+    }
+
+    function swapTexts() {
+      const out = document.getElementById("output-text").value;
+      if (out) {
+        document.getElementById("input-text").value = out;
+        document.getElementById("output-text").value = "";
+        clearStatus();
+      }
+    }
+
+    function copyOutput() {
+      const out = document.getElementById("output-text");
+      if (!out.value) return;
+      navigator.clipboard.writeText(out.value).then(() => {
+        showStatus("Copied to clipboard!", "success");
+      });
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-app-btn").classList.toggle("active", tab === "app");
+      document.getElementById("tab-tests-btn").classList.toggle("active", tab === "tests");
+      document.getElementById("view-app").style.display = (tab === "app") ? "block" : "none";
+      document.getElementById("view-tests").style.display = (tab === "tests") ? "block" : "none";
+    }
+
+    // --- 3. AUTOMATED TEST CASES DEFINITION (SECTION C) ---
+    const testCasesCaesar = [
+      {
+        id: 1,
+        title: "Normal Text Encryption",
+        input: "INFORMATION SECURITY",
+        key: "3",
+        expected: "Ciphertext: LQIRUPDWLRQ VHFXULWB",
+        run: () => {
+          const res = Caesar.encrypt("INFORMATION SECURITY", "3");
+          return { pass: res === "LQIRUPDWLRQ VHFXULWB", actual: res };
+        }
+      },
+      {
+        id: 2,
+        title: "Decryption & Recovery",
+        input: "LQIRUPDWLRQ VHFXULWB",
+        key: "3",
+        expected: "Recovers: INFORMATION SECURITY",
+        run: () => {
+          const res = Caesar.decrypt("LQIRUPDWLRQ VHFXULWB", "3");
+          return { pass: res === "INFORMATION SECURITY", actual: res };
+        }
+      },
+      {
+        id: 3,
+        title: "Testing Different Keys (ROT13 / Key=13)",
+        input: "Hello World",
+        key: "13",
+        expected: "Ciphertext: Uryyb Jbeyq",
+        run: () => {
+          const res = Caesar.encrypt("Hello World", "13");
+          return { pass: res === "Uryyb Jbeyq", actual: res };
+        }
+      },
+      {
+        id: 4,
+        title: "Handling Empty Inputs",
+        input: "(empty string)",
+        key: "5",
+        expected: "Error: Input text cannot be empty!",
+        run: () => {
+          try {
+            Caesar.encrypt("", "5");
+            return { pass: false, actual: "Did not catch empty input" };
+          } catch (e) {
+            return { pass: e.message.includes("empty"), actual: "Caught Error: " + e.message };
+          }
+        }
+      },
+      {
+        id: 5,
+        title: "Handling Invalid Key (Letters instead of int)",
+        input: "HELLO",
+        key: "ABC",
+        expected: "Error: Caesar key must be a valid integer",
+        run: () => {
+          try {
+            Caesar.encrypt("HELLO", "ABC");
+            return { pass: false, actual: "Did not reject invalid key" };
+          } catch (e) {
+            return { pass: e.message.includes("valid integer"), actual: "Caught Error: " + e.message };
+          }
+        }
+      }
+    ];
+
+    const testCasesPlayfair = [
+      {
+        id: 1,
+        title: "Normal Text Encryption",
+        input: "INSTRUMENTS",
+        key: "MONARCHY",
+        expected: "Ciphertext: GATLMZCLRQXA",
+        run: () => {
+          const res = Playfair.encrypt("INSTRUMENTS", "MONARCHY");
+          return { pass: res === "GATLMZCLRQXA", actual: res };
+        }
+      },
+      {
+        id: 2,
+        title: "Decryption & Recovery",
+        input: "GATLMZCLRQXA",
+        key: "MONARCHY",
+        expected: "Recovers: INSTRUMENTSX",
+        run: () => {
+          const res = Playfair.decrypt("GATLMZCLRQXA", "MONARCHY");
+          return { pass: res === "INSTRUMENTSX", actual: res };
+        }
+      },
+      {
+        id: 3,
+        title: "Testing Different Key",
+        input: "HELLO",
+        key: "CIPHER",
+        expected: "Valid Digraphic encryption under key 'CIPHER'",
+        run: () => {
+          const res = Playfair.encrypt("HELLO", "CIPHER"); // HE LX LO -> Valid
+          const dec = Playfair.decrypt(res, "CIPHER");
+          return { pass: dec === "HELXLO", actual: `Cipher: ${res} | Dec: ${dec}` };
+        }
+      },
+      {
+        id: 4,
+        title: "Handling Empty Inputs",
+        input: "(empty string)",
+        key: "SECRET",
+        expected: "Error: Input text cannot be empty!",
+        run: () => {
+          try {
+            Playfair.encrypt("", "SECRET");
+            return { pass: false, actual: "Did not reject empty input" };
+          } catch (e) {
+            return { pass: e.message.includes("empty"), actual: "Caught Error: " + e.message };
+          }
+        }
+      },
+      {
+        id: 5,
+        title: "Handling Invalid Key (Digits/Symbols only)",
+        input: "SECURITY",
+        key: "12345!@#",
+        expected: "Error: Key must contain alphabetic letter",
+        run: () => {
+          try {
+            Playfair.encrypt("SECURITY", "12345!@#");
+            return { pass: false, actual: "Did not reject invalid key" };
+          } catch (e) {
+            return { pass: e.message.includes("alphabetic"), actual: "Caught Error: " + e.message };
+          }
+        }
+      }
+    ];
+
+    const testCasesAffine = [
+      {
+        id: 1,
+        title: "Normal Text Encryption (PDF Example)",
+        input: "hello",
+        key: "(7, 2)",
+        expected: "Ciphertext: zebbw (HELLO -> ZEBBW)",
+        run: () => {
+          const resLower = Affine.encrypt("hello", "7", "2");
+          const resUpper = Affine.encrypt("HELLO", "7", "2");
+          return { pass: resLower === "zebbw" && resUpper === "ZEBBW", actual: `${resLower} / ${resUpper}` };
+        }
+      },
+      {
+        id: 2,
+        title: "Decryption & Recovery (PDF Problem)",
+        input: "ZRCV KRCV",
+        key: "(7, 3)",
+        expected: "Recovers: SCLK BCLK",
+        run: () => {
+          const res = Affine.decrypt("ZRCV KRCV", "7", "3");
+          return { pass: res === "SCLK BCLK", actual: res };
+        }
+      },
+      {
+        id: 3,
+        title: "Testing Different Keys (PDF Problem)",
+        input: "NETWORK SECURITY PROTECTS INFORMATION AND COMMUNICATION",
+        key: "(5, 8)",
+        expected: "VCZOAPG UCSEPWZY FPAZCSZU WVHAPQIZWAV IVX SAQQEVWSIZWAV",
+        run: () => {
+          const res = Affine.encrypt("NETWORK SECURITY PROTECTS INFORMATION AND COMMUNICATION", "5", "8");
+          return {
+            pass: res === "VCZOAPG UCSEPWZY FPAZCSZU WVHAPQIZWAV IVX SAQQEVWSIZWAV",
+            actual: res
+          };
+        }
+      },
+      {
+        id: 4,
+        title: "Handling Empty Inputs",
+        input: "(empty string)",
+        key: "(7, 2)",
+        expected: "Error: Input text cannot be empty!",
+        run: () => {
+          try {
+            Affine.encrypt("", "7", "2");
+            return { pass: false, actual: "Did not catch empty input" };
+          } catch (e) {
+            return { pass: e.message.includes("empty"), actual: "Caught Error: " + e.message };
+          }
+        }
+      },
+      {
+        id: 5,
+        title: "Handling Invalid k1 (Not in Z26*, e.g. k1=4)",
+        input: "HELLO",
+        key: "(4, 2)",
+        expected: "Error: k1 must be in Z26* (coprime with 26)",
+        run: () => {
+          try {
+            Affine.encrypt("HELLO", "4", "2");
+            return { pass: false, actual: "Did not reject invalid k1" };
+          } catch (e) {
+            return { pass: e.message.includes("coprime with 26"), actual: "Caught Error: " + e.message };
+          }
+        }
+      }
+    ];
+
+    const testCasesAutokey = [
+      {
+        id: 1,
+        title: "Normal Text Encryption (PDF Example)",
+        input: "Attack is today",
+        key: "12",
+        expected: "Ciphertext: Mtmtcm sa lhrdy",
+        run: () => {
+          const res = Autokey.encrypt("Attack is today", "12");
+          return { pass: res === "Mtmtcm sa lhrdy", actual: res };
+        }
+      },
+      {
+        id: 2,
+        title: "Decryption & Recovery (PDF Example)",
+        input: "Mtmtcm sa lhrdy",
+        key: "12",
+        expected: "Recovers: Attack is today",
+        run: () => {
+          const res = Autokey.decrypt("Mtmtcm sa lhrdy", "12");
+          return { pass: res === "Attack is today", actual: res };
+        }
+      },
+      {
+        id: 3,
+        title: "Testing Different Initial Key (k1=5)",
+        input: "HELLO",
+        key: "5",
+        expected: "Cipher: MLPWZ | Recovers: HELLO",
+        run: () => {
+          const enc = Autokey.encrypt("HELLO", "5");
+          const dec = Autokey.decrypt(enc, "5");
+          return { pass: enc === "MLPWZ" && dec === "HELLO", actual: `Cipher: ${enc} | Dec: ${dec}` };
+        }
+      },
+      {
+        id: 4,
+        title: "Handling Empty Inputs",
+        input: "(empty string)",
+        key: "12",
+        expected: "Error: Input text cannot be empty!",
+        run: () => {
+          try {
+            Autokey.encrypt("", "12");
+            return { pass: false, actual: "Did not catch empty input" };
+          } catch (e) {
+            return { pass: e.message.includes("empty"), actual: "Caught Error: " + e.message };
+          }
+        }
+      },
+      {
+        id: 5,
+        title: "Handling Invalid Key (Letters instead of int)",
+        input: "ATTACK",
+        key: "ABC",
+        expected: "Error: Autokey initial key k1 must be a valid integer",
+        run: () => {
+          try {
+            Autokey.encrypt("ATTACK", "ABC");
+            return { pass: false, actual: "Did not reject invalid key" };
+          } catch (e) {
+            return { pass: e.message.includes("valid integer"), actual: "Caught Error: " + e.message };
+          }
+        }
+      }
+    ];
+
+    function renderTestTables() {
+      const renderRows = (containerId, testList) => {
+        const tbody = document.getElementById(containerId);
+        tbody.innerHTML = "";
+        testList.forEach(t => {
+          const tr = document.createElement("tr");
+          tr.id = `row-${containerId}-${t.id}`;
+          tr.innerHTML = `
+            <td><strong>${t.id}</strong></td>
+            <td><strong>${t.title}</strong></td>
+            <td><code>${t.input}</code></td>
+            <td><code>${t.key}</code></td>
+            <td><small>${t.expected}</small></td>
+            <td id="actual-${containerId}-${t.id}"><span style="color:var(--text-muted)">Not executed yet</span></td>
+            <td id="status-${containerId}-${t.id}"><span class="badge badge-pending">PENDING</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      };
+
+      renderRows("caesar-test-rows", testCasesCaesar);
+      renderRows("playfair-test-rows", testCasesPlayfair);
+      renderRows("affine-test-rows", testCasesAffine);
+      renderRows("autokey-test-rows", testCasesAutokey);
+    }
+
+    function runAllTests() {
+      const runGroup = (containerId, list) => {
+        list.forEach(t => {
+          const outcome = t.run();
+          const actualCell = document.getElementById(`actual-${containerId}-${t.id}`);
+          const statusCell = document.getElementById(`status-${containerId}-${t.id}`);
+
+          actualCell.innerHTML = `<code>${outcome.actual}</code>`;
+          if (outcome.pass) {
+            statusCell.innerHTML = `<span class="badge badge-pass">PASSED</span>`;
+          } else {
+            statusCell.innerHTML = `<span class="badge badge-fail">FAILED</span>`;
+          }
+        });
+      };
+
+      runGroup("caesar-test-rows", testCasesCaesar);
+      runGroup("playfair-test-rows", testCasesPlayfair);
+      runGroup("affine-test-rows", testCasesAffine);
+      runGroup("autokey-test-rows", testCasesAutokey);
+    }
+
+    // Initialize UI on startup
+    window.addEventListener("DOMContentLoaded", () => {
+      onAlgorithmChange();
+      renderTestTables();
+    });
+  </script>
+</body>
+</html>
